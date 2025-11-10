@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>io.github.xyz-jphil</groupId>
+    <artifactId>xyz-jphil-fx_cookie</artifactId>
+    <version>1.0</version>
+    <packaging>jar</packaging>
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <javafxversion>17</javafxversion>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-web</artifactId>
+            <version>${javafxversion}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.xyz-jphil.patterns</groupId>
+            <artifactId>xyz-jphil-patterns-lambda</artifactId>
+            <version>1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.json</groupId>
+            <artifactId>json</artifactId>
+            <version>20230618</version>
+        </dependency>
+    </dependencies>
+    <build>
+        <plugins>
+            <!-- 
+                This is what will make the code actually run.
+                This is taken from José Pereda's answer from 
+                https://stackoverflow.com/a/56467911/2448015 
+                also see
+                https://stackoverflow.com/questions/56197372/i-cant-debug-an-application-using-netbeans-11-with-javafx-12
+            -->
+            <plugin>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <version>0.0.8</version>
+                <executions>
+                    <execution>
+                        <id>default-cli</id>
+                        <configuration>
+                            <mainClass>${jfxmain}</mainClass>
+                            <options>
+                                <option>--add-opens</option> <!-- open access for cookies -->
+                                <option>javafx.web/com.sun.webkit.network=ALL-UNNAMED</option>
+                                <option>--add-exports</option>
+                                <option>javafx.web/com.sun.webkit.dom=ALL-UNNAMED</option>
+                                <option>--add-exports</option>
+                                <option>javafx.graphics/com.sun.glass.ui=ALL-UNNAMED</option>
+                                <option>--enable-preview</option>
+                            </options>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <!-- Configuration for debugging -->
+                        <id>debug</id>
+                        <configuration>
+                            <options>
+                                <option>-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=*:8000</option>
+                                <option>--add-opens</option> <!-- open access for cookies -->
+                                <option>javafx.web/com.sun.webkit.network=ALL-UNNAMED</option>
+                                <option>--add-exports</option>
+                                <option>javafx.web/com.sun.webkit.dom=ALL-UNNAMED</option>
+                                <option>--add-exports</option>
+                                <option>javafx.graphics/com.sun.glass.ui=ALL-UNNAMED</option>
+                                <option>--enable-preview</option>
+                            </options>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- 
+                This is to stop the IDE from complaining, it has no impact on runtime 
+                Because we are using javafx:run and not the normal run. 
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.8.1</version>
+                <configuration>
+                    <compilerArgs>
+                        <!-- 
+                            Refer : https://github.com/jfoenixadmin/JFoenix/issues/889#issuecomment-450744122 
+                            In order to make jfoenix works, it should need less and doesn't need all of these.
+                            You may have to go one by one to find what - - add-opens ... you'll need in your case.
+                            - - add-opens is for enabling deep-reflection
+                            - - add-exports is for direct access
+                        -->
+                        <arg>--add-opens</arg> <!-- open access for cookies -->
+                        <arg>javafx.web/com.sun.webkit.network=ALL-UNNAMED</arg>
+                        <arg>--add-exports</arg>
+                        <arg>javafx.web/com.sun.webkit.dom=ALL-UNNAMED</arg>
+                        <arg>--add-exports</arg>
+                        <arg>javafx.graphics/com.sun.glass.ui=ALL-UNNAMED</arg>
+                        <arg>--add-exports</arg>
+                        <arg>javafx.web/com.sun.javafx.scene.web=ALL-UNNAMED</arg>
+                        <arg>--enable-preview</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
